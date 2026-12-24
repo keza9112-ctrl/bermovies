@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<main class="max-w-2xl mx-auto p-6 space-y-3">
+{% if slug == 'about' %}<h1 class="head">About Us</h1><p>Ber-Movies brings films and series, including Kinyarwanda narrations, together in one place.</p>
+{% elif slug == 'guide' %}<h1 class="head">User Guide</h1><ol class="list-decimal pl-5 space-y-2"><li>Search by title or narrator.</li><li>Filter by genre.</li><li>Open a poster and pick a server or episode.</li><li>Use Download to open the file host.</li></ol>
+{% elif slug == 'contact' %}<h1 class="head">Contact</h1><p>{% if contact %}Email <a class="text-cyan-400" href="mailto:{{ contact }}">{{ contact }}</a>.{% else %}A contact address is coming soon.{% endif %}</p>
+{% else %}<h1 class="head">Copyright &amp; Privacy</h1><p>If you own a film shown here and want it removed, <a class="text-cyan-400" href="/page/contact">contact us</a> with the title, page link and proof of ownership. We remove it while we check.</p>
+<p>We count film views and use a cookie to avoid counting repeat views and to keep administrators signed in. Video hosts such as Google Drive may set their own cookies.</p>{% endif %}</main>{% endblock %}

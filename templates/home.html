@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% block body %}
+{% set slides = (movies|selectattr('is_featured')|list or movies[:3])[:5] %}
+<div id="browse">
+{% if slides %}<section id="slider" class="flex overflow-x-auto snap-x snap-mandatory" aria-label="Featured films">
+{% for s in slides %}<div class="relative w-full shrink-0 snap-start min-h-[65vh] flex items-end">
+{% if s.backdrop_url or s.poster_url %}<img src="{{ s.backdrop_url or s.poster_url }}" alt="" class="absolute inset-0 h-full w-full object-cover">{% endif %}
+<div class="absolute inset-0 bg-gradient-to-t from-[#070a1f] via-[#070a1f]/50 to-transparent"></div>
+<div class="relative max-w-7xl mx-auto w-full p-6"><div class="max-w-xl">
+<span class="tag">{{ s.quality }}</span><h1 class="text-4xl md:text-6xl font-extrabold my-2">{{ s.title }}</h1>
+<p class="text-zinc-300">{{ s.release_year or '' }} &nbsp; {{ (s.genres or [])|join(', ') }}</p><p class="my-3 line-clamp-3">{{ s.description }}</p>
+<a class="btn red" href="{{ url_for('movie', movie_id=s.id) }}">▶ Watch Now</a></div></div></div>{% endfor %}</section>{% endif %}
+</div>
+<main class="max-w-7xl mx-auto p-3 space-y-8">
+<nav class="flex gap-2 overflow-x-auto pt-2"><button class="btn red pill" data-g="">All</button>{% for g in genres %}<button class="btn pill shrink-0" data-g="{{ g }}">{{ g }}</button>{% endfor %}</nav>
+<section id="results" hidden><h2 class="head mb-3">Results</h2><div class="wall">{% for x in movies %}<div class="item">{% include "card.html" %}</div>{% endfor %}</div>
+<p id="none" hidden class="p-8 text-center">No films found. Try another search or genre.</p></section>
+<div id="rows" class="space-y-8">
+{% if not movies %}<p class="p-8 text-center text-zinc-400">No films yet. Add one from the admin dashboard.</p>{% else %}
+<section><h2 class="head mb-3">Recent</h2><div class="wall">{% for x in movies[:12] %}{% include "card.html" %}{% endfor %}</div></section>{% endif %}
+{% if top %}<section><h2 class="head mb-3">Top 10 most viewed</h2><div class="strip">{% for x in top %}<div class="w-44 shrink-0 flex gap-1 items-end"><b class="text-5xl text-blue-500">{{ loop.index }}</b><div class="min-w-0 flex-1">{% include "card.html" %}</div></div>{% endfor %}</div></section>{% endif %}
+{% for g in genres %}<section><div class="flex justify-between items-center mb-3"><h2 class="head">{{ g }}</h2><button class="more text-cyan-400 font-semibold" data-g="{{ g }}">View more</button></div>
+<div class="strip">{% for x in movies if g in (x.genres or []) %}<div class="w-36 md:w-44 shrink-0 snap-start">{% include "card.html" %}</div>{% endfor %}</div></section>{% endfor %}
+</div></main>
+<script>
+let genre = ""; const q = document.getElementById("q");
+function filter() {
+  const text = q.value.trim().toLowerCase(), on = !!(text || genre); let count = 0;
+  document.querySelectorAll(".item").forEach(i => {
+    const c = i.firstElementChild;
+    const show = c.dataset.search.toLowerCase().includes(text) && (!genre || c.dataset.genres.includes("|" + genre + "|"));
+    i.hidden = !show; count += show;
+  });
+  document.getElementById("results").hidden = !on;
+  document.getElementById("rows").hidden = on;
+  document.getElementById("browse").hidden = on;
+  document.getElementById("none").hidden = count > 0;
+}
+function pick(g) {
+  genre = g; document.querySelectorAll(".pill").forEach(p => p.classList.toggle("red", p.dataset.g === g)); filter();
+}
+q.oninput = filter;
+document.querySelectorAll(".pill").forEach(b => b.onclick = () => pick(b.dataset.g));
+document.querySelectorAll(".more").forEach(b => b.onclick = () => { pick(b.dataset.g); scrollTo(0, 0); });
+pick(new URLSearchParams(location.search).get("genre") || "");
+const slider = document.getElementById("slider");
+if (slider && !matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => {
+  if (slider.matches(":hover") || slider.contains(document.activeElement)) return;
+  const next = slider.scrollLeft + slider.clientWidth;
+  slider.scrollTo({ left: next >= slider.scrollWidth - 5 ? 0 : next, behavior: "smooth" });
+}, 6000);
+</script>{% endblock %}

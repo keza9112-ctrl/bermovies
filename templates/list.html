@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block body %}<main class="max-w-7xl mx-auto p-3 space-y-3"><h1 class="head">{{ title }} ({{ items|length }})</h1>
+<div class="wall">{% for x in items %}{% include "card.html" %}{% else %}<p>Nothing here yet.</p>{% endfor %}</div></main>{% endblock %}
