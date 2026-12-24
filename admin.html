@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block body %}
+{% if login %}<form method="post" class="glass max-w-sm mx-auto mt-12 p-6 space-y-3"><input type="hidden" name="csrf" value="{{ csrf }}"><h1 class="text-2xl font-bold">Admin login</h1>
+<input class="field" type="email" name="email" placeholder="Email" required><input class="field" type="password" name="password" placeholder="Password" required><button class="btn red w-full">Sign in</button></form>
+{% else %}<main class="max-w-5xl mx-auto p-4 space-y-6">
+<form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn">Sign out</button></form>
+<div class="grid sm:grid-cols-3 gap-3">{% for k, v in stats.items() %}<div class="glass p-4">{{ k }}<b class="block text-3xl text-amber-400">{{ v }}</b></div>{% endfor %}</div>
+<form method="post" action="/admin/save" class="glass p-4 space-y-3"><h2 class="text-xl font-bold">{{ 'Edit film' if m.id else 'Add film' }}</h2>
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ m.id or '' }}">
+<div class="grid sm:grid-cols-2 gap-3">{% for key, label, type in [('title','Title','text'),('release_year','Release year','number'),('duration','Duration','text'),('rating','Rating 0–10','number'),('poster_url','Poster image URL','url'),('backdrop_url','Backdrop image URL','url')] %}
+<label>{{ label }}<input class="field" id="{{ key }}" name="{{ key }}" type="{{ type }}" step="{{ '0.1' if key == 'rating' else '1' }}" value="{{ m[key] if m.get(key) is not none else '' }}" {{ 'required' if key == 'title' }}></label>{% endfor %}
+<label>Narrator (umusobanuzi)<input class="field" name="narrator" value="{{ m.narrator or '' }}"></label>
+<label>Type<select class="field" name="kind">{% for k in ['movie','series'] %}<option {{ 'selected' if k == m.kind }}>{{ k }}</option>{% endfor %}</select></label>
+<label>Cast (comma separated)<input class="field" name="cast_names" value="{{ (m.cast_names or [])|join(', ') }}"></label>
+<label>Quality badge<select class="field" name="quality">{% for q in QUALITIES %}<option {{ 'selected' if q == (m.quality or '1080p') }}>{{ q }}</option>{% endfor %}</select></label></div>
+<img id="preview" src="{{ m.poster_url or '' }}" alt="Poster preview" class="h-40" {{ 'hidden' if not m.poster_url }}>
+<textarea class="field" name="description" placeholder="Description">{{ m.description or '' }}</textarea>
+<div class="flex flex-wrap gap-3">{% for g in genres %}<label><input type="checkbox" name="genres" value="{{ g }}" {{ 'checked' if g in (m.genres or []) }}> {{ g }}</label>{% endfor %}</div>
+<label class="block"><input type="checkbox" name="is_featured" {{ 'checked' if m.is_featured }}> Featured</label>
+{% macro row(l) %}<div class="row grid sm:grid-cols-4 gap-2">
+{% for name, options, value in [('platform', HOSTS, l.platform), ('link_type', ['stream','download'], l.link_type), ('link_quality', QUALITIES, l.quality or '1080p')] %}<select class="field" name="{{ name }}" aria-label="{{ name }}">{% for o in options %}<option {{ 'selected' if o == value }}>{{ o }}</option>{% endfor %}</select>{% endfor %}
+<input class="field" name="file_size" placeholder="Size, e.g. 2.1 GB" value="{{ l.file_size or '' }}"><input class="field" name="episode" type="number" min="1" placeholder="Episode / part" value="{{ l.episode or '' }}"><input class="field sm:col-span-2" name="url" type="url" placeholder="https://…" required value="{{ l.url or '' }}">
+<button type="button" class="btn" onclick="this.parentElement.remove()">Remove</button></div>{% endmacro %}
+<div id="links" class="space-y-3">{% for l in m.movie_links or [] %}{{ row(l) }}{% endfor %}</div><template id="blank">{{ row({}) }}</template>
+<button type="button" class="btn" onclick="document.getElementById('links').append(document.getElementById('blank').content.cloneNode(true))">+ Add Host Link</button> <button class="btn red">Save film</button> <a class="btn" href="/admin">Clear form</a></form>
+<input class="field" placeholder="Search library" oninput="document.querySelectorAll('tbody tr').forEach(r => r.hidden = !r.cells[0].textContent.toLowerCase().includes(this.value.toLowerCase()))">
+<div class="overflow-x-auto"><table class="w-full text-left"><tbody>{% for x in movies %}<tr class="border-t border-white/10"><td class="py-2">{{ x.title }}</td><td>{{ x.release_year or '' }}</td><td class="flex gap-2 py-2">
+<a class="btn" href="/admin?edit={{ x.id }}">Edit</a>
+<form method="post" action="/admin/{{ x.id }}/feature"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn">{{ 'Unfeature' if x.is_featured else 'Feature' }}</button></form>
+<button class="btn" onclick="document.getElementById('d{{ loop.index }}').showModal()">Delete</button>
+<dialog id="d{{ loop.index }}" class="rounded-xl bg-[#101538] text-white p-6"><p class="mb-4">Delete “{{ x.title }}” and all its links?</p>
+<form method="post" action="/admin/{{ x.id }}/delete"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn red">Delete</button> <button class="btn" formmethod="dialog">Cancel</button></form></dialog></td></tr>{% endfor %}</tbody></table></div></main>
+<script>poster_url.oninput = () => { preview.src = poster_url.value; preview.hidden = !poster_url.value; };</script>{% endif %}{% endblock %}

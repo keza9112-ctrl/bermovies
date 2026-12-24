@@ -1,0 +1,6 @@
+<a href="{{ url_for('movie', movie_id=x.id) }}" class="block group" data-search="{{ x.title }} {{ x.narrator or '' }} {{ x.release_year }} {{ (x.genres or [])|join(' ') }}" data-genres="|{{ (x.genres or [])|join('|') }}|">
+<div class="relative aspect-[2/3] overflow-hidden rounded-lg bg-[#101538] border border-white/10 group-hover:border-fuchsia-500">
+{% if x.poster_url %}<img src="{{ x.poster_url }}" alt="" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">{% endif %}
+<span class="tag absolute top-2 left-2">{{ x.quality }}</span>{% if badge(x) %}<span class="tag absolute top-2 right-2 !bg-[#070a1f]/80">{{ badge(x) }}</span>{% endif %}
+<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#070a1f] p-2 pt-8">{% if x.genres %}<span class="text-xs text-cyan-400 font-semibold">{{ x.genres[0] }}</span>{% endif %}<b class="block line-clamp-2 leading-tight">{{ x.title }}</b>{% if x.narrator %}<span class="text-xs text-zinc-300">{{ x.narrator }}</span>{% endif %}</div></div>
+<p class="flex justify-between text-xs text-zinc-500 mt-1"><span>{{ x.release_year or '' }} &nbsp; {{ x.duration or '' }}</span><span data-date="{{ x.created_at }}"></span></p></a>

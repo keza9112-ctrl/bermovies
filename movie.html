@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}<main class="max-w-7xl mx-auto p-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
+<div class="space-y-4 min-w-0"><nav class="text-sm text-zinc-400" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/{{ 'series' if m.kind == 'series' else 'movies' }}">{{ 'Series' if m.kind == 'series' else 'Movies' }}</a> › <b class="text-white">{{ m.title }}</b></nav>
+
+<div class="flex flex-wrap gap-2">{% for l in streams %}<a class="btn {{ 'red' if l.id == current.id }}" href="?server={{ loop.index0 }}">{% if l.episode %}{{ "Episode" if m.kind == "series" else "Part" }} {{ l.episode }}:{% else %}Server {{ loop.index }}:{% endif %} {{ l.platform }} {{ l.quality }}</a>{% endfor %}</div>
+<div class="aspect-video bg-[#070a1f] rounded-xl overflow-hidden">{% if not player %}<p class="p-6">No stream yet. Check the downloads below.</p>
+{% elif player.type == 'video' %}<video src="{{ player.src }}" controls playsinline class="h-full w-full"></video>
+{% else %}<iframe src="{{ player.src }}" title="{{ m.title }}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen class="h-full w-full"></iframe>{% endif %}</div>
+{% if current %}<a class="btn" href="{{ current.url }}" target="_blank" rel="noopener noreferrer">Not playing? Open in New Tab</a>{% endif %}
+<h1 class="text-4xl font-extrabold">{{ m.title }}</h1><p>{{ m.release_year or '' }} &nbsp; {{ m.duration or '' }} <span class="tag">{{ m.quality }}</span> &nbsp; {{ (m.genres or [])|join(', ') }}</p>
+{% if m.narrator %}<p>Narrator: <a class="text-cyan-400" href="{{ url_for('narrator', name=m.narrator) }}">{{ m.narrator }}</a></p>{% endif %}<p>{{ m.description }}</p>{% if m.cast_names %}<p class="text-zinc-400">Cast: {{ m.cast_names|join(', ') }}</p>{% endif %}
+<h2 class="text-2xl font-semibold">Downloads</h2><div class="grid sm:grid-cols-2 gap-3">{% for l in links %}<div class="glass flex items-center gap-3 p-3">
+<span class="rounded-lg px-3 py-2 font-bold" style="background:{{ HOSTS.get(l.platform, '#555') }}">{{ l.platform[0] }}</span>
+<div class="mr-auto"><b>{{ l.platform }}{% if l.episode %} ({{ "Episode" if m.kind == "series" else "Part" }} {{ l.episode }}){% endif %}</b><p class="text-sm text-zinc-400">{{ l.quality }} {{ l.file_size or '' }}</p></div>
+<a class="btn red" href="{{ l.url }}" target="_blank" rel="noopener noreferrer">Download</a></div>{% else %}<p>No downloads yet.</p>{% endfor %}</div>
+</div>
+<aside><h2 class="head mb-3">More Films</h2><div class="grid grid-cols-2 gap-3">{% for x in related %}{% include "card.html" %}{% else %}<p class="col-span-2 text-zinc-400">Add more films to see suggestions.</p>{% endfor %}</div></aside>
+</main>{% endblock %}

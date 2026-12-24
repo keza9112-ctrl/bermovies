@@ -61,7 +61,7 @@ def badge(m):
 @app.context_processor
 def shared():
     session.setdefault("csrf", secrets.token_hex(16))
-    return dict(HOSTS=HOSTS, QUALITIES=QUALITIES, csrf=session["csrf"], valid_url=valid_url, badge=badge, GENRES=GENRES, whatsapp=os.getenv("WHATSAPP_URL", ""), contact=os.getenv("CONTACT_EMAIL", ""))
+    return dict(HOSTS=HOSTS, QUALITIES=QUALITIES, csrf=session["csrf"], valid_url=valid_url, badge=badge, GENRES=GENRES, whatsapp=os.getenv("WHATSAPP_URL", ""), contact=os.getenv("CONTACT_EMAIL") or "keza9112@gmail.com")
 
 @app.before_request
 def check_csrf():
@@ -112,7 +112,7 @@ def narrator(name):
     items = [m for m in all_movies() if m["narrator"] == name] or abort(404)
     return render_template("list.html", title=name, items=items)
 
-@app.get("/page/<any(about, guide, contact, copyright):slug>")
+@app.get("/page/<any(about, guide, contact, copyright, terms, privacy):slug>")
 def page(slug):
     return render_template("page.html", slug=slug)
 

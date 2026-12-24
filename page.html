@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block body %}<main class="max-w-3xl mx-auto p-6 space-y-4 [&_h2]:font-bold [&_h2]:text-lg [&_h2]:pt-2 [&_a]:text-cyan-400 [&_ul]:list-disc [&_ul]:pl-5">
+{% if slug == 'about' %}<h1 class="head">About Ber-Movies</h1>
+<p>Ber-Movies brings films and series, including Kinyarwanda narrations (agasobanuye), to viewers in Rwanda and abroad.</p>
+<h2>What we offer</h2><ul><li>Action, drama, romance, comedy, animation and more</li><li>Series by episode and films in parts</li><li>Pages for each narrator (umusobanuzi)</li></ul>
+<h2>How to watch</h2><p>Open a poster, choose a server or episode and press play. Videos are played or downloaded from outside hosting services.</p>
+<h2>Rights</h2><p>We aim to publish only titles we have permission to share. If you believe something here infringes your rights, see <a href="/page/copyright">Copyright</a>.</p>
+{% elif slug == 'terms' %}<h1 class="head">Terms &amp; Conditions</h1><p>Effective 24 December 2026. By using Ber-Movies you accept these terms.</p>
+<h2>Use of content</h2><p>Content is for your personal viewing. Do not copy, re-upload, sell or redistribute it without the rights holder’s permission.</p>
+<h2>Ownership</h2><p>The Ber-Movies name and design belong to Ber-Movies. Films, narrations and artwork belong to their respective owners.</p>
+<h2>Your conduct</h2><p>Do not attack, overload or misuse the site, or use it to break the law.</p>
+<h2>Third-party hosts</h2><p>Video and download links lead to services with their own terms. We do not control their availability.</p>
+<h2>Liability and changes</h2><p>The site is provided as it is, to the extent the law allows. We may update these terms and will change the date above.</p>
+<h2>Governing law</h2><p>The laws of Rwanda apply.</p>
+{% elif slug == 'privacy' %}<h1 class="head">Privacy Policy</h1><p>Last updated 24 December 2026.</p>
+<h2>What we collect</h2><p>Visitors do not create accounts. We count how often each film is opened. Our hosting providers may log technical data such as IP address and browser type.</p>
+<h2>Cookies</h2><p>We use a session cookie for security, to avoid counting repeat views and to keep administrators signed in.</p>
+<h2>Services we rely on</h2><p>Render (website hosting), Supabase (database and sign-in), Google Fonts and the Tailwind CDN (design), and the video hosts linked on film pages. They receive data under their own policies.</p>
+<h2>Your choices</h2><p>You can block cookies in your browser, though sign-in will not work. To ask about or delete your data, email <a href="mailto:{{ contact }}">{{ contact }}</a>.</p>
+{% elif slug == 'guide' %}<h1 class="head">User Guide</h1><ul><li>Search by title or narrator.</li><li>Open ☰ to filter by genre.</li><li>Open a poster and pick a server or episode.</li><li>Use Download to open the file host.</li></ul>
+{% elif slug == 'contact' %}<h1 class="head">Contact</h1><p>Email <a href="mailto:{{ contact }}">{{ contact }}</a>.</p>
+{% else %}<h1 class="head">Copyright</h1><p>If you own a work shown here and want it removed, email <a href="mailto:{{ contact }}">{{ contact }}</a> with the title, page link and proof of ownership. We will take it down while we check.</p>{% endif %}
+</main>{% endblock %}
