@@ -1,0 +1,5 @@
+# bermovies is a Python (Flask) app. Netlify installs requirements.txt with pip, then this
+# saves the public pages as static files. See build_static.py for what is left out and why.
+[build]
+  command = "python build_static.py"
+  publish = "dist"
