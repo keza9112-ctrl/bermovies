@@ -61,7 +61,7 @@ def badge(m):
 @app.context_processor
 def shared():
     session.setdefault("csrf", secrets.token_hex(16))
-    return dict(HOSTS=HOSTS, QUALITIES=QUALITIES, csrf=session["csrf"], valid_url=valid_url, badge=badge, GENRES=GENRES, whatsapp=os.getenv("WHATSAPP_URL", ""), contact=os.getenv("CONTACT_EMAIL") or "keza9112@gmail.com")
+    return dict(HOSTS=HOSTS, QUALITIES=QUALITIES, csrf=session["csrf"], valid_url=valid_url, badge=badge, google_code=os.getenv("GOOGLE_VERIFICATION", ""), GENRES=GENRES, whatsapp=os.getenv("WHATSAPP_URL", ""), contact=os.getenv("CONTACT_EMAIL") or "keza9112@gmail.com")
 
 @app.before_request
 def check_csrf():
@@ -115,6 +115,20 @@ def narrator(name):
 @app.get("/page/<any(about, guide, contact, copyright, terms, privacy):slug>")
 def page(slug):
     return render_template("page.html", slug=slug)
+
+@app.get("/robots.txt")
+def robots():
+    text = f"User-agent: *\nDisallow: /admin\nSitemap: {url_for('sitemap', _external=True)}\n"
+    return app.response_class(text, mimetype="text/plain")
+
+@app.get("/sitemap.xml")
+def sitemap():
+    urls = [url_for(name, _external=True) for name in ("home", "narrators")]
+    urls += [url_for("catalog", section=s, _external=True) for s in ("movies", "series")]
+    urls += [url_for("page", slug="about", _external=True)]
+    urls += [url_for("movie", movie_id=m["id"], _external=True) for m in all_movies()]
+    xml = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    return app.response_class(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{xml}</urlset>', mimetype="application/xml")
 
 def admin_only(view):
     @wraps(view)
