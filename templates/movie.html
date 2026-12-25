@@ -1,4 +1,6 @@
-{% extends "base.html" %}{% block body %}<main class="max-w-7xl mx-auto p-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
+{% extends "base.html" %}{% block title %}{{ m.title }} | Ber-Movies{% endblock %}
+{% block description %}{{ (m.description or m.title)|truncate(155) }}{% endblock %}
+{% block body %}<main class="max-w-7xl mx-auto p-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
 <div class="space-y-4 min-w-0"><nav class="text-sm text-zinc-400" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/{{ 'series' if m.kind == 'series' else 'movies' }}">{{ 'Series' if m.kind == 'series' else 'Movies' }}</a> › <b class="text-white">{{ m.title }}</b></nav>
 
 <div class="flex flex-wrap gap-2">{% for l in streams %}<a class="btn {{ 'red' if l.id == current.id }}" href="?server={{ loop.index0 }}">{% if l.episode %}{{ "Episode" if m.kind == "series" else "Part" }} {{ l.episode }}:{% else %}Server {{ loop.index }}:{% endif %} {{ l.platform }} {{ l.quality }}</a>{% endfor %}</div>

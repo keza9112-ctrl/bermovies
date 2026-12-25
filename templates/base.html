@@ -1,4 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ber-Movies</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}"><link rel="apple-touch-icon" href="{{ url_for('static', filename='logo.png') }}">{% if google_code %}<meta name="google-site-verification" content="{{ google_code }}">{% endif %}
+<meta name="description" content="{% block description %}Watch films, series and Kinyarwanda narrations on Ber-Movies.{% endblock %}">
+<title>{% block title %}Ber-Movies{% endblock %}</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style type="text/tailwindcss">
@@ -27,7 +29,7 @@ body{@apply bg-[#070a1f] text-zinc-100;font-family:Archivo,system-ui,sans-serif}
 <div class="flex-1">{% block body %}{% endblock %}</div>
 <footer class="mt-12 border-t border-blue-900 bg-[#0b0f2a] text-zinc-400"><div class="max-w-7xl mx-auto grid gap-8 p-6 sm:grid-cols-3">
 <div><img src="{{ url_for('static', filename='logo.png') }}" alt="" class="h-16 w-16 rounded-full"><b class="block text-white text-lg mt-2">Ber-Movies</b><p>Films and series in one place.</p>{% if contact %}<a href="mailto:{{ contact }}">{{ contact }}</a>{% endif %}</div>
-<div><h2 class="head mb-3 text-white">Navigation</h2>{% for href, label in [('/','Home'),('/narrators','Abasobanuzi'),('/series','Series'),('/page/about','About Us'),('/page/guide','User Guide'),('/page/contact','Contact'),('/page/copyright','Copyright & Privacy')] %}<a class="block py-1 hover:text-cyan-400" href="{{ href }}">{{ label }}</a>{% endfor %}</div>
+<div><h2 class="head mb-3 text-white">Navigation</h2>{% for href, label in [('/','Home'),('/narrators','Abasobanuzi'),('/series','Series'),('/page/about','About Us'),('/page/guide','User Guide'),('/page/contact','Contact'),('/page/copyright','Copyright'),('/page/terms','Terms & Conditions'),('/page/privacy','Privacy Policy')] %}<a class="block py-1 hover:text-cyan-400" href="{{ href }}">{{ label }}</a>{% endfor %}</div>
 <div><h2 class="head mb-3 text-white">Categories</h2><div class="grid grid-cols-2">{% for g in GENRES %}<a class="py-1 hover:text-cyan-400" href="/?genre={{ g|urlencode }}">{{ g }}</a>{% endfor %}</div></div></div>
 <p class="border-t border-white/10 p-4 text-center text-sm">© 2026 Ber-Movies</p></footer>
 <script>
