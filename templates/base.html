@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}"><link rel="apple-touch-icon" href="{{ url_for('static', filename='logo.png') }}">{% if google_code %}<meta name="google-site-verification" content="{{ google_code }}">{% endif %}
 <meta name="description" content="{% block description %}Watch films, series and Kinyarwanda narrations on Ber-Movies.{% endblock %}">
+<meta name="msvalidate.01" content="4D0E1FCF51FDF578BA96B65BFEBF0AF6" />
 <title>{% block title %}Ber-Movies{% endblock %}</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -18,6 +19,8 @@ body{@apply bg-[#070a1f] text-zinc-100;font-family:Archivo,system-ui,sans-serif}
 #slider,.strip,.overflow-x-auto{scrollbar-width:none}
 #slider::-webkit-scrollbar,.strip::-webkit-scrollbar,.overflow-x-auto::-webkit-scrollbar{display:none}
 #loader{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#070a1f;transition:opacity .4s;animation:failsafe 0s 6s forwards}
+#loader[hidden]{display:none}
+#loader.nav{animation:none}
 #loader.done{opacity:0;pointer-events:none}
 .orbit{position:relative;width:150px;height:150px;display:grid;place-items:center}
 .orbit img{width:104px;height:104px;border-radius:50%}
@@ -36,12 +39,30 @@ body{@apply bg-[#070a1f] text-zinc-100;font-family:Archivo,system-ui,sans-serif}
   const loader = document.getElementById("loader"), out = document.getElementById("typed"), name = "Ber-Movies";
   let seen = false;
   try { seen = sessionStorage.getItem("seen"); sessionStorage.setItem("seen", "1"); } catch (e) {}
-  if (seen) return loader.remove();
+  let timer;
+  const hide = () => { loader.hidden = true; clearTimeout(timer); };
+  const show = () => {
+    out.hidden = true; loader.classList.remove("done"); loader.classList.add("nav"); loader.hidden = false;
+    clearTimeout(timer); timer = setTimeout(hide, 30000);
+  };
+  // listeners run after the page's own handlers, so cancelled clicks are ignored
+  addEventListener("click", e => {
+    const a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target === "_blank" || a.hasAttribute("download")) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || (u.hash && u.pathname === location.pathname && u.search === location.search)) return;
+    show();
+  });
+  addEventListener("submit", e => {
+    if (!e.defaultPrevented && e.target.method !== "dialog" && e.submitter?.formMethod !== "dialog") show();
+  });
+  addEventListener("pageshow", e => { if (e.persisted) hide(); });
+  if (seen) return hide();
   let n = 0;
   const type = () => {
     out.textContent = name.slice(0, ++n);
     if (n < name.length) return setTimeout(type, 140);
-    setTimeout(() => { loader.classList.add("done"); setTimeout(() => loader.remove(), 500); }, 800);
+    setTimeout(() => { loader.classList.add("done"); setTimeout(() => { if (!loader.classList.contains("nav")) hide(); }, 500); }, 800);
   };
   type();
 })();
