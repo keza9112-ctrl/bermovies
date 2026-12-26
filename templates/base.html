@@ -13,11 +13,43 @@ body{@apply bg-[#070a1f] text-zinc-100;font-family:Archivo,system-ui,sans-serif}
 .head{@apply text-xl font-extrabold border-l-4 border-fuchsia-500 pl-3}
 .wall{@apply grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3}
 .strip{@apply flex gap-3 overflow-x-auto snap-x pb-2}
+</style>
+<style>
+#slider,.strip,.overflow-x-auto{scrollbar-width:none}
+#slider::-webkit-scrollbar,.strip::-webkit-scrollbar,.overflow-x-auto::-webkit-scrollbar{display:none}
+#loader{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#070a1f;transition:opacity .4s;animation:failsafe 0s 6s forwards}
+#loader.done{opacity:0;pointer-events:none}
+.orbit{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.orbit img{width:104px;height:104px;border-radius:50%}
+.orbit i{position:absolute;inset:0;animation:spin 1.4s linear infinite}
+.orbit i::before{content:"";position:absolute;top:0;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:#22d3ee}
+.orbit i:nth-of-type(2){animation-delay:-.47s}.orbit i:nth-of-type(2)::before{background:#a855f7}
+.orbit i:nth-of-type(3){animation-delay:-.93s}.orbit i:nth-of-type(3)::before{background:#f43f5e}
+#typed{font:800 28px monospace;color:#fff;min-height:36px;border-right:3px solid #22d3ee;padding-right:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes failsafe{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.orbit i{animation-duration:4s}}
 </style></head><body class="min-h-screen flex flex-col">
+<div id="loader" role="status" aria-label="Loading Ber-Movies"><div class="orbit"><i></i><i></i><i></i><img src="{{ url_for('static', filename='logo.png') }}" alt=""></div><div id="typed" aria-hidden="true"></div></div>
+<script>
+(() => {
+  const loader = document.getElementById("loader"), out = document.getElementById("typed"), name = "Ber-Movies";
+  let seen = false;
+  try { seen = sessionStorage.getItem("seen"); sessionStorage.setItem("seen", "1"); } catch (e) {}
+  if (seen) return loader.remove();
+  let n = 0;
+  const type = () => {
+    out.textContent = name.slice(0, ++n);
+    if (n < name.length) return setTimeout(type, 140);
+    setTimeout(() => { loader.classList.add("done"); setTimeout(() => loader.remove(), 500); }, 800);
+  };
+  type();
+})();
+</script>
 <header class="sticky top-0 z-30 bg-gradient-to-b from-[#070a1f] via-[#070a1f]/95 to-[#070a1f]/70 backdrop-blur">
 <div class="max-w-7xl mx-auto flex items-center gap-3 px-3 py-3">
 <a href="/" class="shrink-0" aria-label="Home"><img src="{{ url_for('static', filename='logo.png') }}" alt="Ber-Movies" class="h-12 w-12 sm:h-14 sm:w-14 rounded-full"></a>
-<form action="/" class="mx-auto flex w-full max-w-xl"><input id="q" name="q" value="{{ request.args.get('q','') }}" class="field !rounded-r-none" placeholder="Search films or narrators" aria-label="Search"><button class="rounded-r-md bg-gradient-to-r from-blue-600 via-purple-600 to-rose-600 hover:brightness-125 px-4" aria-label="Search">🔍</button></form>
+<form action="/" class="mx-auto flex w-full max-w-xl"><input id="q" name="q" value="{{ request.args.get('q','') }}" class="field !rounded-r-none" placeholder="Search films or narrators" aria-label="Search"><button class="rounded-r-md bg-gradient-to-r from-blue-600 via-purple-600 to-rose-600 hover:brightness-125 px-4" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></form>
 {% if whatsapp %}<a href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer" class="btn red hidden sm:block">WhatsApp</a>{% endif %}
 <button class="btn red text-xl" aria-label="Open menu" onclick="document.getElementById('menu').showModal()">☰</button></div>
 <nav class="max-w-7xl mx-auto flex gap-2 overflow-x-auto px-3 pb-2 text-sm font-semibold" style="justify-content:safe center">{% for href, label in [('/','Home'),('/movies','Movies'),('/series','Series'),('/narrators','Abasobanuzi'),('/page/about','About Us')] %}<a href="{{ href }}" class="shrink-0 rounded-full px-4 py-1.5 {{ 'bg-gradient-to-r from-blue-600 via-purple-600 to-rose-600' if request.path == href else 'bg-white/5 hover:bg-white/15' }}">{{ label }}</a>{% endfor %}</nav></header>
