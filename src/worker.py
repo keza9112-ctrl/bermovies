@@ -14,4 +14,14 @@ from templates_data import TEMPLATES
 
 app.jinja_env.loader = DictLoader(TEMPLATES)
 app.config.update(SESSION_COOKIE_SECURE=True)
-Default = wsgi.entrypoint(app)
+
+def application(environ, start_response):
+    # read the secret on every visit: it may not exist yet when the Worker starts up
+    key = getattr(environ.get("workers.env"), "SECRET_KEY", None)
+    if not key:
+        start_response("500 Internal Server Error", [("Content-Type", "text/plain")])
+        return [b"SECRET_KEY is not set on this Worker."]
+    app.secret_key = str(key)
+    return app(environ, start_response)
+
+Default = wsgi.entrypoint(application)
