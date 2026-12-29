@@ -1,0 +1,12 @@
+{
+  "name": "ber-movies",
+  "main": "src/worker.py",
+  "compatibility_date": "2026-12-11",
+  "compatibility_flags": ["python_workers"],
+  "assets": { "directory": "./public/" },
+  "vars": {
+    "SUPABASE_URL": "https://aicmjspdcezdkdqyjohn.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_bpOLx9ui9rOlZ_XQice8_Q_ovO4Dadt",
+    "CONTACT_EMAIL": "keza9112@gmail.com"
+  }
+}
