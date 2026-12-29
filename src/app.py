@@ -3,7 +3,11 @@ from functools import wraps
 from urllib.parse import urlparse, parse_qs
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 from supa import create_client
+from fastapi.responses import PlainTextResponse
 
+@app.get("/google15a2c283093239fc.html", response_class=PlainTextResponse)
+async def google_verify():
+    return "google-site-verification: google15a2c283093239fc.html"
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY")
 app.config.update(SESSION_COOKIE_SAMESITE="Lax")
