@@ -1,5 +1,5 @@
 {
-  "name": "ber-movies-Cloudfrale",
+  "name": "ber-movies-cloudflare",
   "main": "src/worker.py",
   "compatibility_date": "2026-12-11",
   "compatibility_flags": ["python_workers"],
