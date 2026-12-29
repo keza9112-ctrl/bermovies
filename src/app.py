@@ -5,7 +5,7 @@ from flask import Flask, abort, flash, redirect, render_template, request, sessi
 from supa import create_client
 
 app = Flask(__name__)
-app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(32)
+app.secret_key = os.getenv("SECRET_KEY")
 app.config.update(SESSION_COOKIE_SAMESITE="Lax")
 if os.getenv("RENDER"):  # online: HTTPS-only login cookie, behind Render's proxy
     from werkzeug.middleware.proxy_fix import ProxyFix
