@@ -3,11 +3,7 @@ from functools import wraps
 from urllib.parse import urlparse, parse_qs
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 from supa import create_client
-from fastapi.responses import PlainTextResponse
 
-@app.get("/google15a2c283093239fc.html", response_class=PlainTextResponse)
-async def google_verify():
-    return "google-site-verification: google15a2c283093239fc.html"
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY")
 app.config.update(SESSION_COOKIE_SAMESITE="Lax")
@@ -71,7 +67,7 @@ def badge(m):
 def shared():
     session.setdefault("csrf", secrets.token_hex(16))
     signed_in = "token" in session and session.get("expires", 0) > time.time()
-    return dict(signed_in=signed_in, HOSTS=HOSTS, QUALITIES=QUALITIES, csrf=session["csrf"], valid_url=valid_url, badge=badge, socials=[s for s in SOCIALS if valid_url(s[2])], google_code=os.getenv("GOOGLE_VERIFICATION") or "tbu9PXd6NWcEAsmEtAkIyRdUUzakf5peYc8DXsm-lT0", GENRES=GENRES, whatsapp=os.getenv("WHATSAPP_URL", ""), contact=os.getenv("CONTACT_EMAIL") or "keza9112@gmail.com")
+    return dict(signed_in=signed_in, HOSTS=HOSTS, QUALITIES=QUALITIES, csrf=session["csrf"], valid_url=valid_url, badge=badge, socials=[s for s in SOCIALS if valid_url(s[2])], GENRES=GENRES, whatsapp=os.getenv("WHATSAPP_URL", ""), contact=os.getenv("CONTACT_EMAIL") or "keza9112@gmail.com")
 
 @app.before_request
 def check_csrf():
@@ -126,10 +122,6 @@ def narrator(name):
 @app.get("/page/<any(about, guide, contact, copyright, terms, privacy):slug>")
 def page(slug):
     return render_template("page.html", slug=slug)
-
-@app.get("/google2988323822a0a8af.html")
-def google_file():
-    return "google-site-verification: google2988323822a0a8af.html"
 
 @app.get("/robots.txt")
 def robots():
