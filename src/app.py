@@ -30,6 +30,20 @@ def valid_url(url):
     p = urlparse(url or "")
     return p.scheme in ("http", "https") and bool(p.netloc)
 
+def hires_image(url):
+    """Use TMDB's original-size image variant when a poster URL is a TMDB image."""
+    if not url:
+        return url
+    try:
+        p = urlparse(url)
+        if p.netloc.lower() in ("image.tmdb.org", "www.image.tmdb.org"):
+            path = re.sub(r"(/t/p/)(?:w92|w154|w185|w342|w500|w780|w1280|h\d+|original)(/)",
+                          r"\1original\2", p.path, count=1)
+            return p._replace(path=path).geturl()
+    except Exception:
+        pass
+    return url
+
 def youtube_id(url):
     m = re.match(r"https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([\w-]{11})", url or "")
     return m.group(1) if m else None
@@ -67,7 +81,7 @@ def badge(m):
 def shared():
     session.setdefault("csrf", secrets.token_hex(16))
     signed_in = "token" in session and session.get("expires", 0) > time.time()
-    return dict(signed_in=signed_in, HOSTS=HOSTS, QUALITIES=QUALITIES, csrf=session["csrf"], valid_url=valid_url, badge=badge, socials=[s for s in SOCIALS if valid_url(s[2])], GENRES=GENRES, whatsapp=os.getenv("WHATSAPP_URL", ""), contact=os.getenv("CONTACT_EMAIL") or "keza9112@gmail.com", google_code="jomxnOMK77nWsKim5aSPIJjNF_BOqQMg5Oh_IowAQag")
+    return dict(signed_in=signed_in, HOSTS=HOSTS, QUALITIES=QUALITIES, csrf=session["csrf"], valid_url=valid_url, badge=badge, hires_image=hires_image, socials=[s for s in SOCIALS if valid_url(s[2])], GENRES=GENRES, whatsapp=os.getenv("WHATSAPP_URL", ""), contact=os.getenv("CONTACT_EMAIL") or "keza9112@gmail.com", google_code="jomxnOMK77nWsKim5aSPIJjNF_BOqQMg5Oh_IowAQag")
 
 @app.before_request
 def check_csrf():
