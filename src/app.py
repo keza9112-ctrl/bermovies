@@ -67,7 +67,7 @@ def badge(m):
 def shared():
     session.setdefault("csrf", secrets.token_hex(16))
     signed_in = "token" in session and session.get("expires", 0) > time.time()
-    return dict(signed_in=signed_in, HOSTS=HOSTS, QUALITIES=QUALITIES, csrf=session["csrf"], valid_url=valid_url, badge=badge, socials=[s for s in SOCIALS if valid_url(s[2])], GENRES=GENRES, whatsapp=os.getenv("WHATSAPP_URL", ""), contact=os.getenv("CONTACT_EMAIL") or "keza9112@gmail.com")
+    return dict(signed_in=signed_in, HOSTS=HOSTS, QUALITIES=QUALITIES, csrf=session["csrf"], valid_url=valid_url, badge=badge, socials=[s for s in SOCIALS if valid_url(s[2])], GENRES=GENRES, whatsapp=os.getenv("WHATSAPP_URL", ""), contact=os.getenv("CONTACT_EMAIL") or "keza9112@gmail.com", google_code="jomxnOMK77nWsKim5aSPIJjNF_BOqQMg5Oh_IowAQag")
 
 @app.before_request
 def check_csrf():
